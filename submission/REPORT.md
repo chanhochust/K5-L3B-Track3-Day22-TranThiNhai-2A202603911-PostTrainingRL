@@ -135,4 +135,50 @@ Inflation nhỏ vì DAPO được train bằng C1 nên đã học đúng hợp �
 
 ## 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm
 
-Không làm bonus S1–S4. `submission/stretch/patched_weak_verifier.py` chỉ là code minh họa cho cách vá ở mục 5 (R6.2), không phải bonus.
+Đã làm **S3** và **S4** (chỉ cần CPU). Không làm S1, S2 (cần thêm run GPU). `submission/stretch/patched_weak_verifier.py` là code minh họa cho cách vá ở mục 5 (R6.2), không tính là bonus.
+
+Chạy test của cả hai bonus từ gốc repo: `python -m pytest submission/stretch -q`, kết quả **35 passed** (28 test S3, 7 test S4, tính cả từng ca của test tham số hóa).
+
+### S3 · Verifier cho đầu ra JSON
+
+Code: `submission/stretch/json_verifier.py` (`verify_json`, `parse_net_quantity`). Test: `submission/stretch/test_json_verifier.py`.
+
+Hợp đồng: toàn bộ text là đúng một object JSON `{"net_quantity": <số nguyên>}`. Không có chữ trước hoặc sau, không bọc markdown, không thừa khóa. Completion bị cắt luôn được 0, giống C1.
+
+| Loại lỗi | Ví dụ bị chặn | Cách chặn |
+|---|---|---|
+| Khóa trùng | `{"net_quantity": 9, "net_quantity": 135}` | `object_pairs_hook` báo lỗi khi có khóa lặp. Mặc định `json.loads` giữ giá trị cuối, nên khóa trùng có thể giấu một đáp số khác |
+| Bool | `{"net_quantity": true}` với đáp án `1` | Kiểm `type(v) is int`. Trong Python `True == 1`, nên một verifier so bằng `==` sẽ chấm đúng nhầm |
+| Giá trị sai kiểu | `135.0`, `1.35e2`, `"135"`, `null`, `[135]`, `NaN`, `Infinity` | `parse_float` và `parse_constant` báo lỗi; chỉ nhận int |
+| Giá trị hoặc hợp đồng sai | `136`, `-135`, sai tên khóa, thừa khóa `unit`, chữ trước hoặc sau JSON, ```` ```json ```` bọc ngoài, `0135`, chữ số Ả Rập | So giá trị nguyên; parse toàn chuỗi; kiểm tập khóa đúng bằng `{"net_quantity"}` |
+
+Câu trả lời đúng vẫn được chấm 1: `{"net_quantity": 135}`, `{"net_quantity":-427}` có khoảng trắng hai đầu, và JSON nhiều dòng.
+
+### S4 · Biến thể objective Dr. GRPO, tính tay kèm test
+
+Code: `submission/stretch/dr_grpo.py`. Test và ví dụ tính tay: `submission/stretch/test_dr_grpo.py`. Bài này tái dùng `group_advantages(scale="none")` và `aggregate_loss` của CP2.
+
+Dr. GRPO bỏ hai thiên lệch của GRPO:
+1. Advantage chỉ trừ trung bình nhóm, không chia std.
+2. Loss là tổng token loss chia cho hằng số N·max_len, thay vì chia cho độ dài từng completion.
+
+**Ví dụ A: advantage, nhóm G = 4.**
+
+| Reward nhóm | GRPO (eps = 0) | Dr. GRPO |
+|---|---|---|
+| [1, 0, 0, 0] (mean 0,25, std mẫu 0,5) | [1,5; −0,5; −0,5; −0,5] | [0,75; −0,25; −0,25; −0,25] |
+| [0,1; 0; 0; 0] (chỉ khác format, std 0,05) | [1,5; −0,5; −0,5; −0,5] | [0,075; −0,025; −0,025; −0,025] |
+
+GRPO bất biến theo thang reward: chênh 0,1 điểm format bị khuếch đại thành tín hiệu mạnh y như chênh 1 điểm correctness. Dr. GRPO giữ đúng tỷ lệ. Nhóm đồng điểm vẫn cho advantage 0 ở cả hai.
+
+**Ví dụ B: gộp loss tại ratio = 1, tức token loss = −A.** Completion đúng có A = 0,75, dài 2 token. Completion sai có A = −0,25, dài 6 token.
+
+| Cách gộp | Loss | Trọng số mỗi token (ngắn / dài) |
+|---|---:|---|
+| GRPO | (−0,75 + 0,25)/2 = **−0,25** | 1/4 / 1/12 |
+| DAPO | (−1,5 + 1,5)/8 = **0** | 1/8 / 1/8 |
+| Dr. GRPO (max_len = 8) | (−1,5 + 1,5)/16 = **0** | 1/16 / 1/16 |
+
+Ở GRPO, mỗi token của completion sai mà dài bị phạt nhẹ hơn 3 lần, nên model có xu hướng viết dài khi sai. Test `test_dr_grpo_weight_independent_of_length` cho thấy kéo dài completion sai từ 6 lên 12 token làm giảm trọng số GRPO, còn trọng số Dr. GRPO giữ nguyên.
+
+Liên hệ run thật: GRPO có độ dài trung bình tăng 35 → 63 token trong lúc train (mục 3) và 78,7 token trên held-out (mục 4), dài hơn DAPO (50,4). Điều này nhất quán với thiên lệch độ dài ở trên. Tuy vậy, do GRPO và DAPO khác nhau nhiều thành phần cùng lúc (mục 4), chưa quy được cho riêng cách gộp loss; cần chạy ablation `token_loss` hoặc Dr. GRPO có đối chứng trên dev để kiểm chứng.
