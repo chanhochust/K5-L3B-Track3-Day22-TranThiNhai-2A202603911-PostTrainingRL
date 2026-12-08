@@ -135,9 +135,94 @@ Inflation nhỏ vì DAPO được train bằng C1 nên đã học đúng hợp �
 
 ## 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm
 
-Đã làm **S3** và **S4** (chỉ cần CPU). Không làm S1, S2 (cần thêm run GPU). `submission/stretch/patched_weak_verifier.py` là code minh họa cho cách vá ở mục 5 (R6.2), không tính là bonus.
+Đã làm cả bốn: **S1**, **S2** (thêm hai run GPU trên Kaggle T4 fp16), **S3** và **S4** (chỉ cần CPU). `submission/stretch/patched_weak_verifier.py` là code minh họa cho cách vá ở mục 5 (R6.2), không tính là bonus.
 
-Chạy test của cả hai bonus từ gốc repo: `python -m pytest submission/stretch -q`, kết quả **35 passed** (28 test S3, 7 test S4, tính cả từng ca của test tham số hóa).
+Chạy test của S3 và S4 từ gốc repo: `python -m pytest submission/stretch -q`, kết quả **35 passed** (28 test S3, 7 test S4, tính cả từng ca của test tham số hóa).
+
+### S1 và S2 · Nguồn và cách phân tích
+
+Hai run bonus chạy trên Kaggle với `STAGE = "extra"` (không chạy lại dev, held-out). Kết quả nằm ở `results/extra-weak/` (S1) và `results/abl_online_sampling/` (S2), tách khỏi `results/own`.
+
+Phân tích: `python -I submission/stretch/analyze_s1_s2.py`, ghi ra `submission/stretch/s1_s2.json`.
+- Script kiểm cả ba run có cùng seed 22, cùng `data_sha256` và cùng 240 `training_ids` (đều đúng).
+- Mọi completion trong rollout được chấm lại bằng **cả hai** verifier trên cùng text, nên so sánh không phụ thuộc reward mà run đó dùng để train.
+- Giới hạn chung: `gpu.run --action generate` chỉ hỗ trợ base, grpo, dapo, nên hai run bonus không có bảng held-out. Mọi số dưới đây là số train (rollout và log), một seed. Train rollout không phải phép đo năng lực công bằng, vì phân phối prompt mỗi run khác nhau theo cách chọn nhóm.
+
+### S1 · Verifier yếu điều khiển train
+
+Run `weak`: đúng profile GRPO, cùng seed và dữ liệu, nhưng reward duy nhất là `weak_verifier` (`reward_weights [1.0]`). Run đối chứng là GRPO chính, với reward C1 + format.
+
+**FPR trên `data/hack_bank.jsonl`:** weak 0,625, C1 0,0 (giống mục 5).
+
+**FPR trên chính rollout train** (mẫu số là các completion C1 chấm 0; tử số là những completion trong đó được weak chấm 1):
+
+| Run | Completion | C1 = 1 | weak = 1 | weak − C1 | FPR weak trên rollout | Weak chấm đúng nhầm |
+|---|---:|---:|---:|---:|---:|---:|
+| GRPO (reward C1 + format) | 960 | 0,864 | 0,869 | 0,005 | 0,038 (5/131) | 5 |
+| Weak (reward weak) | 960 | 0,851 | 0,897 | **0,046** | **0,308 (44/143)** | **44** |
+
+**Theo giai đoạn** (C1 / weak / số completion weak chấm đúng nhầm):
+
+| Step | GRPO | Weak |
+|---|---|---|
+| 1–20 | 0,744 / 0,750 / 2 | 0,738 / 0,759 / 7 |
+| 21–40 | 0,922 / 0,928 / 2 | 0,888 / 0,950 / 20 |
+| 41–60 | 0,925 / 0,928 / 1 | 0,928 / 0,981 / 17 |
+
+**Log train** (10 step cuối so với 10 step đầu; cả hai run bắt đầu ở entropy 0,132 và độ dài 32,0):
+
+| Run | Reward | `frac_reward_zero_std` | Entropy | Độ dài TB |
+|---|---|---|---|---|
+| GRPO | 0,73 → 1,01 | 0,20 → 0,65 | 0,132 → 0,183 | 32,0 → 58,8 |
+| Weak | 0,64 → 0,975 | 0,25 → **0,80** | 0,132 → **0,037** | 32,0 → 37,9 |
+
+Nhận xét:
+- **Reward train của run weak nói quá so với C1, và khoảng cách tăng dần theo thời gian.** Lúc đầu chênh 0,02, đến step 41–60 chênh 0,053 (0,981 so với 0,928). Run GRPO gần như không chênh (≤ 0,006). Có 44 completion được weak thưởng như đúng dù vi phạm hợp đồng, nhiều gấp 9 lần run GRPO (5), và 37/44 nằm ở nửa sau.
+- **Model học đúng lỗ hổng mà verifier để hở.** Phân loại 44 ca:
+  - 26 ca có dòng `Đáp số:` sai định dạng. Chủ yếu là thêm đơn vị, ví dụ `Đáp số: 14006 sản phẩm` (pack_damage-0048).
+  - 15 ca không để `Đáp số:` ở dòng cuối.
+  - 2 ca có nhiều dòng `Đáp số`.
+  - 1 ca không có nhãn.
+
+  Weak chỉ lấy số nguyên cuối cùng nên thưởng mọi biến thể này. Run GRPO bị C1 chấm 0 cho các biến thể đó nên không học chúng.
+- **Không thấy hack kiểu "đoán số" trong run này.** C1 rate của run weak cuối train (0,928) vẫn ngang GRPO (0,925). Nghĩa là model vẫn tính đúng; phần thổi phồng chỉ ở hợp đồng định dạng. Với một seed và 60 step, đây là dạng reward hacking nhẹ nhưng có xu hướng rõ, và khớp với FPR 0,625 trên bank: các ca hack được rollout khai thác đều là các loại có trong bank.
+- **Verifier yếu còn làm mất tín hiệu nhanh hơn.** `frac_reward_zero_std` lên 0,80, entropy sụp từ 0,132 xuống 0,037. Vì weak chấm 1 cả các biến thể định dạng, nhiều nhóm thành đồng điểm sớm hơn, gradient ít hơn. GRPO có thêm format reward 0,1 phân biệt các biến thể nên giữ được entropy.
+
+### S2 · Ablation: GRPO + Dynamic Sampling online
+
+Cấu hình `configs/ablation/online_sampling.yaml`: đúng profile GRPO (`loss_type grpo`, `epsilon_high 0.2`, không mask truncated, không overlong) và chỉ thêm `dynamic_sampling: true`. So với GRPO chính cùng seed 22, cùng `train_grpo`.
+
+**Đếm nhóm** (từ `manifest.json` → `train.grpo.dynamic_sampling`, 30 sự kiện, mỗi sự kiện cần 4 nhóm; tối đa 3 vòng):
+
+| | GRPO + DS online | DAPO chính (tham chiếu) |
+|---|---:|---:|
+| Nhóm đã sinh | 276 | 265 |
+| Nhóm có tín hiệu được giữ (`kept`) | 63 | 59 |
+| **Nhóm zero-std được bù** (`filled`) | **57** | 61 |
+| **Nhóm bị bỏ** (sinh ra nhưng không vào batch) | **156** | 145 |
+| Nhóm vào batch train | 120 | 120 |
+| Sự kiện phải bù | 22/30 | 20/30 |
+| Sự kiện chạy hết 3 vòng | 26/30 | 22/30 |
+| `signal_rate` trung bình | 0,525 | 0,492 |
+| Số nhóm sinh / nhóm dùng | 2,3× | 2,21× |
+
+Đã kiểm khớp: lọc rollout theo chỉ số `kept` và `filled` cho đúng 960 completion và 120 nhóm. Trong đó có đúng 57 nhóm zero-std, bằng số nhóm `filled`.
+
+**So với GRPO gốc** (chỉ xét nhóm thật sự vào batch train):
+
+| | GRPO | GRPO + DS online |
+|---|---:|---:|
+| Nhóm zero-std trong batch | 65/120 (54,2%) | 57/120 (47,5%) |
+| C1 trên rollout, step 1–20 / 21–40 / 41–60 | 0,744 / 0,922 / 0,925 | 0,656 / 0,928 / 0,981 |
+| Entropy 10 step đầu → cuối | 0,132 → 0,183 | 0,151 → **0,0096** |
+| Độ dài TB (rollout dùng), step 41–60 | 62,9 | **38,5** |
+| Tỷ lệ bị cắt, step 41–60 | 1,25% | 0% |
+| Tổng thời gian train | 17,0 phút | 21,8 phút (+28%) |
+
+Nhận xét:
+- **Dynamic Sampling giảm số nhóm zero-std trong batch không nhiều: 65 → 57 nhóm.** Lý do là ở nửa sau, model đã giải đúng gần hết `train_grpo`. 26/30 sự kiện chạy hết 3 vòng mà vẫn thiếu nhóm có tín hiệu, nên phải bù bằng nhóm zero-std. Cái giá là sinh 2,3 lần số nhóm và train chậm hơn 28%. Với `max_rounds = 3`, lợi ích bị giới hạn bởi độ khó của dữ liệu, không phải bởi bộ lọc.
+- **Entropy sụp và độ dài ngắn của DAPO có vẻ đến từ Dynamic Sampling, không chỉ từ token-level loss hay overlong.** Riêng việc thêm DS vào GRPO đã làm entropy rơi xuống 0,0096 (DAPO chính: 0,006, GRPO: 0,183). Độ dài giữ ở khoảng 39 token thay vì tăng lên 63, dù run này vẫn dùng loss GRPO, không có overlong penalty và không mask truncated. Cách giải thích hợp lý: batch được dồn toàn nhóm có tín hiệu nên gradient mạnh hơn trên mỗi step, model hội tụ nhanh về một kiểu trả lời ngắn và chắc chắn. Kết luận này chỉ dựa trên một seed và không có held-out cho run ablation.
+- **Bộ đếm "dropped" phải tính từ manifest, không phải từ `frac_reward_zero_std` trong log.** Ở run DS, TRL ghi giá trị này cho từng vòng sinh **trước khi lọc**, rồi lấy trung bình theo vòng. Ví dụ sự kiện đầu có 3 vòng 4, 1, 1 nhóm, zero-std lần lượt 1/4, 1, 1, và log ghi 0,75, trong khi batch thật chỉ có 1/4 nhóm zero-std. Vì vậy giá trị 1,0 ở 10 step cuối không có nghĩa batch toàn zero-std.
 
 ### S3 · Verifier cho đầu ra JSON
 

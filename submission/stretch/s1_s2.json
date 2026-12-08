@@ -1,0 +1,360 @@
+{
+  "fpr_hack_bank": {
+    "weak": 0.625,
+    "strict": 0.0
+  },
+  "runs": {
+    "grpo": {
+      "log": {
+        "first10_steps": {
+          "reward": 0.73,
+          "frac_reward_zero_std": 0.2,
+          "entropy": 0.1319,
+          "mean_length": 31.9812,
+          "step_time_s": 13.5305
+        },
+        "last10_steps": {
+          "reward": 1.0112,
+          "frac_reward_zero_std": 0.65,
+          "entropy": 0.1834,
+          "mean_length": 58.8125,
+          "step_time_s": 18.1373
+        },
+        "total_time_min": 17.0305
+      },
+      "rollouts": {
+        "completions": 960,
+        "groups": 120,
+        "c1_rate": 0.8635,
+        "weak_rate": 0.8688,
+        "weak_minus_c1": 0.0052,
+        "zero_std_groups": 65,
+        "zero_std_frac": 0.5417,
+        "fpr_on_rollouts": 0.0382,
+        "c1_negatives": 131,
+        "weak_false_positives": 5,
+        "false_positive_kinds": {
+          "dòng Đáp số sai định dạng": 2,
+          "không có dòng Đáp số": 2,
+          "Đáp số không ở dòng cuối": 1
+        },
+        "false_positive_examples": [
+          {
+            "generation": 2,
+            "id": "pack_damage-0199",
+            "answer": "130",
+            "text": "24 x 7 = 168\n168 - 38 = 130\nĐáp số: 130 sản phẩm"
+          },
+          {
+            "generation": 5,
+            "id": "pack_damage-0116",
+            "answer": "94",
+            "text": "36 x 4 = 144\n144 - 50 = 94\nĐáp số: 94 sản phẩm"
+          },
+          {
+            "generation": 16,
+            "id": "shortfall-0170",
+            "answer": "100",
+            "text": "Số sản phẩm mỗi ca có sẵn là: $40$.  \nSố sản phẩm mỗi ca cần giao là: $15$.  \nBiểu thức tính số sản phẩm còn lại sau bán hết mỗi ca là: $40 - 15 = 25$.  \nTổng số sản phẩm còn lại từ 4 ca là: $25 \\times 4 = 100$.\n\n100"
+          }
+        ],
+        "by_phase": {
+          "step 1-20": {
+            "c1": 0.7438,
+            "weak": 0.75,
+            "len": 35.2469,
+            "truncated": 0.0,
+            "weak_false_positives": 2
+          },
+          "step 21-40": {
+            "c1": 0.9219,
+            "weak": 0.9281,
+            "len": 62.0312,
+            "truncated": 0.0063,
+            "weak_false_positives": 2
+          },
+          "step 41-60": {
+            "c1": 0.925,
+            "weak": 0.9281,
+            "len": 62.9406,
+            "truncated": 0.0125,
+            "weak_false_positives": 1
+          }
+        }
+      }
+    },
+    "weak": {
+      "log": {
+        "first10_steps": {
+          "reward": 0.6438,
+          "frac_reward_zero_std": 0.25,
+          "entropy": 0.1319,
+          "mean_length": 31.9812,
+          "step_time_s": 14.1562
+        },
+        "last10_steps": {
+          "reward": 0.975,
+          "frac_reward_zero_std": 0.8,
+          "entropy": 0.0369,
+          "mean_length": 37.8813,
+          "step_time_s": 14.9808
+        },
+        "total_time_min": 15.7115
+      },
+      "rollouts": {
+        "completions": 960,
+        "groups": 120,
+        "c1_rate": 0.851,
+        "weak_rate": 0.8969,
+        "weak_minus_c1": 0.0458,
+        "zero_std_groups": 80,
+        "zero_std_frac": 0.6667,
+        "fpr_on_rollouts": 0.3077,
+        "c1_negatives": 143,
+        "weak_false_positives": 44,
+        "false_positive_kinds": {
+          "dòng Đáp số sai định dạng": 26,
+          "Đáp số không ở dòng cuối": 15,
+          "nhiều dòng Đáp số": 2,
+          "không có dòng Đáp số": 1
+        },
+        "false_positive_examples": [
+          {
+            "generation": 2,
+            "id": "pack_damage-0199",
+            "answer": "130",
+            "text": "24 x 7 = 168\n168 - 38 = 130\nĐáp số: 130 sản phẩm"
+          },
+          {
+            "generation": 5,
+            "id": "pack_damage-0116",
+            "answer": "94",
+            "text": "36 x 4 = 144\n144 - 50 = 94\nĐáp số: 94 sản phẩm"
+          },
+          {
+            "generation": 8,
+            "id": "pack_damage-0048",
+            "answer": "14006",
+            "text": "727 x 20 = 14540\n14540 - 534 = 14006\nĐáp số: 14006 sản phẩm"
+          }
+        ],
+        "by_phase": {
+          "step 1-20": {
+            "c1": 0.7375,
+            "weak": 0.7594,
+            "len": 34.55,
+            "truncated": 0.0,
+            "weak_false_positives": 7
+          },
+          "step 21-40": {
+            "c1": 0.8875,
+            "weak": 0.95,
+            "len": 45.4844,
+            "truncated": 0.0063,
+            "weak_false_positives": 20
+          },
+          "step 41-60": {
+            "c1": 0.9281,
+            "weak": 0.9812,
+            "len": 41.4062,
+            "truncated": 0.0,
+            "weak_false_positives": 17
+          }
+        }
+      }
+    },
+    "grpo_online_ds": {
+      "log": {
+        "first10_steps": {
+          "reward": 0.7675,
+          "frac_reward_zero_std": 0.2167,
+          "entropy": 0.1511,
+          "mean_length": 32.6333,
+          "step_time_s": 15.5621
+        },
+        "last10_steps": {
+          "reward": 1.1,
+          "frac_reward_zero_std": 1.0,
+          "entropy": 0.0096,
+          "mean_length": 39.1896,
+          "step_time_s": 21.2832
+        },
+        "total_time_min": 21.8052
+      },
+      "rollouts": {
+        "completions": 2208,
+        "groups": 276,
+        "c1_rate": 0.9226,
+        "weak_rate": 0.9244,
+        "weak_minus_c1": 0.0018,
+        "zero_std_groups": 213,
+        "zero_std_frac": 0.7717,
+        "fpr_on_rollouts": 0.0234,
+        "c1_negatives": 171,
+        "weak_false_positives": 4,
+        "false_positive_kinds": {
+          "không có dòng Đáp số": 2,
+          "dòng Đáp số sai định dạng": 1,
+          "Đáp số không ở dòng cuối": 1
+        },
+        "false_positive_examples": [
+          {
+            "generation": 9,
+            "id": "pack_damage-0116",
+            "answer": "94",
+            "text": "36 x 4 = 144\n144 - 50 = 94\nĐáp số: 94 sản phẩm"
+          },
+          {
+            "generation": 24,
+            "id": "shortfall-0173",
+            "answer": "-75",
+            "text": "Số có sẵn mỗi ca: 67\nSố cần giao mỗi ca: 72\nMột ca thiếu: 72 - 67 = 5\nSố ca thiếu: 5\nTổng số sản phẩm cần giao cho 15 ca: 5 × 15 = 75\nSố sản phẩm còn lại: 67 × 15 - 75 = 1005 - 75 = 930\nHoặc: 15 × (67 - 72) = 15 × (-5) = -75\nĐáp"
+          },
+          {
+            "generation": 47,
+            "id": "pack_damage-0018",
+            "answer": "9135",
+            "text": "520 x 19 = 9880 sản phẩm\n9880 - 745 = 9135 sản phẩm\nĐáp số: 9135\n\n9135"
+          }
+        ],
+        "by_phase": {
+          "step 1-20": {
+            "c1": 0.7695,
+            "weak": 0.7715,
+            "len": 39.2676,
+            "truncated": 0.002,
+            "weak_false_positives": 1
+          },
+          "step 21-40": {
+            "c1": 0.9601,
+            "weak": 0.9639,
+            "len": 39.5709,
+            "truncated": 0.0013,
+            "weak_false_positives": 3
+          },
+          "step 41-60": {
+            "c1": 0.9761,
+            "weak": 0.9761,
+            "len": 38.9011,
+            "truncated": 0.0,
+            "weak_false_positives": 0
+          }
+        }
+      },
+      "rollouts_used_groups_only": {
+        "completions": 960,
+        "groups": 120,
+        "c1_rate": 0.8552,
+        "weak_rate": 0.8594,
+        "weak_minus_c1": 0.0042,
+        "zero_std_groups": 57,
+        "zero_std_frac": 0.475,
+        "fpr_on_rollouts": 0.0288,
+        "c1_negatives": 139,
+        "weak_false_positives": 4,
+        "false_positive_kinds": {
+          "không có dòng Đáp số": 2,
+          "dòng Đáp số sai định dạng": 1,
+          "Đáp số không ở dòng cuối": 1
+        },
+        "false_positive_examples": [
+          {
+            "generation": 9,
+            "id": "pack_damage-0116",
+            "answer": "94",
+            "text": "36 x 4 = 144\n144 - 50 = 94\nĐáp số: 94 sản phẩm"
+          },
+          {
+            "generation": 24,
+            "id": "shortfall-0173",
+            "answer": "-75",
+            "text": "Số có sẵn mỗi ca: 67\nSố cần giao mỗi ca: 72\nMột ca thiếu: 72 - 67 = 5\nSố ca thiếu: 5\nTổng số sản phẩm cần giao cho 15 ca: 5 × 15 = 75\nSố sản phẩm còn lại: 67 × 15 - 75 = 1005 - 75 = 930\nHoặc: 15 × (67 - 72) = 15 × (-5) = -75\nĐáp"
+          },
+          {
+            "generation": 47,
+            "id": "pack_damage-0018",
+            "answer": "9135",
+            "text": "520 x 19 = 9880 sản phẩm\n9880 - 745 = 9135 sản phẩm\nĐáp số: 9135\n\n9135"
+          }
+        ],
+        "by_phase": {
+          "step 1-20": {
+            "c1": 0.6562,
+            "weak": 0.6594,
+            "len": 40.2531,
+            "truncated": 0.0031,
+            "weak_false_positives": 1
+          },
+          "step 21-40": {
+            "c1": 0.9281,
+            "weak": 0.9375,
+            "len": 40.5344,
+            "truncated": 0.0031,
+            "weak_false_positives": 3
+          },
+          "step 41-60": {
+            "c1": 0.9812,
+            "weak": 0.9812,
+            "len": 38.4625,
+            "truncated": 0.0,
+            "weak_false_positives": 0
+          }
+        }
+      }
+    }
+  },
+  "same_setup": {
+    "seed": [
+      22
+    ],
+    "data_sha256_equal": true,
+    "training_ids_equal": true,
+    "reward_weights": {
+      "grpo": [
+        1.0,
+        1.0
+      ],
+      "weak": [
+        1.0
+      ],
+      "grpo_online_ds": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "dynamic_sampling": {
+    "grpo_online_ds": {
+      "events": 30,
+      "groups_used": 120,
+      "groups_generated": 276,
+      "kept_signal": 63,
+      "filled_zero_std": 57,
+      "dropped": 156,
+      "events_with_fill": 22,
+      "events_by_rounds": {
+        "1": 3,
+        "2": 1,
+        "3": 26
+      },
+      "mean_signal_rate": 0.525,
+      "extra_generation_ratio": 2.3
+    },
+    "dapo_reference": {
+      "events": 30,
+      "groups_used": 120,
+      "groups_generated": 265,
+      "kept_signal": 59,
+      "filled_zero_std": 61,
+      "dropped": 145,
+      "events_with_fill": 20,
+      "events_by_rounds": {
+        "1": 4,
+        "2": 4,
+        "3": 22
+      },
+      "mean_signal_rate": 0.4917,
+      "extra_generation_ratio": 2.2083
+    }
+  }
+}
