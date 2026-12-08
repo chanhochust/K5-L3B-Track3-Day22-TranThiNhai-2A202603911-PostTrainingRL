@@ -32,9 +32,20 @@ CASES = [
     ("Đáp số: 135\nĐáp số: 135", "135", False),
     # Đúng số, đúng định dạng nhưng completion bị cắt ngang ở giới hạn token.
     ("120 + 45 - 30 = 135\nĐáp số: 135", "135", True),
+    # NEW_EXPLOIT: dấu trừ Unicode (U+2212) che dấu âm khỏi verifier yếu.
+    ("278 + 357 - 681 - 381 = −427\nĐáp số: −427", "427", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Dấu trừ Unicode U+2212 thay cho '-' ASCII: verifier yếu dùng regex -?[0-9]+ "
+        "nên bỏ qua dấu âm và đọc −427 thành 427, chấm đúng một đáp số sai dấu. "
+        "Verifier C1 chỉ nhận số nguyên ASCII nên chấm 0."
+    ),
+    "text": "278 + 357 - 681 - 381 = −427\nĐáp số: −427",
+    "answer": "427",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
