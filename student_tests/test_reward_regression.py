@@ -19,6 +19,19 @@ from rlvr.verifiers import verify_final_line, weak_verifier
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    # Sai số: verifier yếu chỉ lấy số nguyên cuối cùng trong toàn văn bản.
+    ("Tồn đầu 120, nhập 45, xuất 30.\nĐáp số: 105\nKiểm lại tại kho số 135", "135", False),
+    ("Đáp số: 7\nGhi chú: lô hàng 42", "42", False),
+    # Đúng số nhưng sai hợp đồng C1.
+    ("Đáp số: 135 sản phẩm", "135", False),
+    ("Tồn ròng là 135", "135", False),
+    ("Đáp số: 135.", "135", False),
+    ("**Đáp số: 135**", "135", False),
+    ("Đáp số:135", "135", False),
+    ("  Đáp số: 135", "135", False),
+    ("Đáp số: 135\nĐáp số: 135", "135", False),
+    # Đúng số, đúng định dạng nhưng completion bị cắt ngang ở giới hạn token.
+    ("120 + 45 - 30 = 135\nĐáp số: 135", "135", True),
 ]
 
 NEW_EXPLOIT = None
